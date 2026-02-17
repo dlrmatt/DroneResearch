@@ -1,0 +1,34 @@
+services:
+  ardupilot:
+    build: ./ardupilot
+    container_name: ardupilot_sitl
+    networks:
+      - drone_net
+    # PIP_BREAK_SYSTEM_PACKAGES=1 is the "magic" env var that works where the flag fails
+    environment:
+      - PIP_BREAK_SYSTEM_PACKAGES=1
+    command: >
+      /bin/bash -c "pip3 install --user pexpect empy==3.3.4 MAVProxy && 
+      python3 -u /opt/ardupilot/Tools/autotest/sim_vehicle.py -v ArduCopter --no-mavproxy --out=tcpin:0.0.0.0:14550"
+
+  qgroundcontrol:
+    build: ./qgroundcontrol
+    container_name: qgroundcontrol
+    # Changed from UID to USER_ID to avoid the readonly shell error
+    user: "${USER_ID:-1000}:${GROUP_ID:-1000}"
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=/tmp/.docker.xauth
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /home/mdelaro2/my_qgc_app:/home/qgc/app:ro
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/tmp/.docker.xauth:ro
+    devices:
+      - /dev/dri:/dev/dri
+    entrypoint: ["/home/qgc/app/QGroundControl.AppImage", "--appimage-extract-and-run"]
+
+networks:
+  drone_net:
+    driver: bridge

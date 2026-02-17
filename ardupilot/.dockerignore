@@ -1,0 +1,6 @@
+/.git
+/.gitmodules
+build
+bin
+*.pyc
+__pycache__

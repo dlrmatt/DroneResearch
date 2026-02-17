@@ -1,0 +1,3 @@
+app/QGroundControl.AppImage
+*.cache
+__pycache__
